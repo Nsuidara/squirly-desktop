@@ -79,12 +79,15 @@ class Notes {
   // Na czas wspinaczki karteczka wychodzi nad inne okna, żeby było widać, po co wiewiórka idzie.
   raise(id, on) { this.windows.get(id)?.setAlwaysOnTop(on, 'floating'); }
 
+  // Piesek kopie: karteczka się trzęsie ('shake'), potem wpada pod ziemię ('sink').
+  pull(id, state) { this.windows.get(id)?.webContents.send('note:pull', state); }
+
   take(id) { this.taken = id; this.windows.get(id)?.hide(); }
 
   putBack() {
     const win = this.windows.get(this.taken);
     this.taken = null;
-    for (const w of this.windows.values()) w.setAlwaysOnTop(false);
+    for (const w of this.windows.values()) { w.setAlwaysOnTop(false); w.webContents.send('note:pull', ''); }
     win?.showInactive();
   }
 }

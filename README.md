@@ -10,6 +10,10 @@ Wiewiórka, która biega po pasku zadań Windows i pilnuje Twoich terminów. Gdy
 
 ![Wiewiórka biega, daje się przenieść, spada na pasek i zasypia](docs/zycie.gif)
 
+Zamiast wiewiórki może biegać piesek. On nie wspina się po karteczki, tylko je wykopuje:
+
+![Piesek kopie dołek, wyciąga z niego karteczkę i macha nią](docs/piesek.gif)
+
 ## Pobieranie
 
 Instalator dla Windows (64-bit) jest w [najnowszym wydaniu](https://github.com/Nsuidara/squirly-desktop/releases/latest). Nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie SmartScreen.
@@ -17,6 +21,7 @@ Instalator dla Windows (64-bit) jest w [najnowszym wydaniu](https://github.com/N
 ## Co potrafi
 
 - **Zadania i karteczki** – z terminem lub bez. Karteczki układasz na pulpicie, gdzie chcesz.
+- **Postacie** – wiewiórka albo piesek, do wyboru w menu i ustawieniach.
 - **Przypomnienia** – z dymkiem, dźwiękiem (można wyłączyć) i odłożeniem o 10 minut.
 - **Nie przeszkadza** – kliknięcia obok wiewiórki trafiają do okien pod spodem.
 - **Monitory** – biega po głównym, wybranym albo po wszystkich. Po karteczkę wspina się tylko tam, gdzie wolno jej biegać; z innego monitora dostaje ją od razu do łapki.
@@ -29,7 +34,7 @@ Instalator dla Windows (64-bit) jest w [najnowszym wydaniu](https://github.com/N
 | Gest | Działanie |
 | --- | --- |
 | Dwuklik w wiewiórkę | nowe zadanie |
-| Prawy przycisk | menu: zadania, stoper, monitor, zakończenie |
+| Prawy przycisk | menu: zadania, postać, stoper, monitor, zakończenie |
 | Przytrzymanie lewego przycisku | przenoszenie; puszczona wysoko spada na pasek |
 | Najechanie | przyciski stopera, jeśli jest włączony |
 | Klik w ikonę obok zegara | lista zadań, kalendarz i ustawienia |
@@ -46,10 +51,10 @@ Electron, bez frameworków. Potrzebny Node.js 22.
 | `npm start` | uruchamia aplikację |
 | `npm test` | testy logiki |
 | `npm run build` | tworzy instalator w `dist/` i usuwa starsze wersje |
-| `npm run grafiki` | przetwarza grafiki z `grafiki/surowe/` (wymaga Pythona, Pillow i NumPy) |
+| `npm run grafiki` | przetwarza grafiki z `grafiki/surowe/` i `grafiki/pies/surowe/` (wymaga Pythona, Pillow i NumPy) |
 
 Wysłanie tagu `vX.Y.Z`, zgodnego z wersją w `package.json`, buduje instalator i publikuje wydanie.
 
 ## Licencja
 
-[MIT](LICENSE). Grafiki wygenerowano w Gemini, a część klatek powstała z nich skryptami; prompty są w [grafiki/PROMPTY.md](grafiki/PROMPTY.md). Zależności mają własne licencje, m.in. ical.js (MPL-2.0) i Electron (MIT).
+[MIT](LICENSE). Grafiki wygenerowano w Gemini, a część klatek powstała z nich skryptami; prompty są w [grafiki/PROMPTY.md](grafiki/PROMPTY.md) i [grafiki/pies/PROMPTY.md](grafiki/pies/PROMPTY.md). Zależności mają własne licencje, m.in. ical.js (MPL-2.0) i Electron (MIT).

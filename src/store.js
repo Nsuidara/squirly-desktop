@@ -8,6 +8,7 @@ const DEFAULTS = {
   work: { day: '', ms: 0, paused: false }, // dzisiejszy czas pracy
   settings: {
     monitor: 'primary', // 'primary' | 'all' | id monitora
+    character: 'wiewiorka', // 'wiewiorka' | 'pies'
     size: 170,
     activity: 'normal', // 'calm' | 'normal' | 'lively'
     visible: true,

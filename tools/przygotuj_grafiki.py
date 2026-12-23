@@ -1,6 +1,6 @@
 """Zamienia surowe obrazki z Gemini na klatki gotowe dla aplikacji.
 
-grafiki/surowe/<poza>.png  ->  assets/sprites/<poza>.png + sprites.json
+grafiki/surowe/<poza>.png  ->  assets/sprites/wiewiorka/<poza>.png + sprites.json
 Usuwa jednolite tło magenta (#FF00FF), wyrównuje skalę i stawia łapki na dole.
 """
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW, OUT = ROOT / "grafiki" / "surowe", ROOT / "assets" / "sprites"
+RAW, OUT = ROOT / "grafiki" / "surowe", ROOT / "assets" / "sprites" / "wiewiorka"
 BASE = ROOT / "grafiki" / "bazowa.webp"
 POSES = ["idle", "blink", "run_1", "run_2", "run_3", "run_4", "wave_1", "wave_2", "wave_blink", *(f"climb_{i}" for i in range(1, 9)), "sleep"]
 SIZE = 512          # bok kwadratowej klatki

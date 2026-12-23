@@ -139,7 +139,7 @@ $('calRefresh').onclick = async () => {
 };
 
 // ---------- ustawienia ----------
-for (const id of ['monitor', 'activity']) $(id).onchange = () => window.api.setSettings({ [id]: $(id).value });
+for (const id of ['character', 'monitor', 'activity']) $(id).onchange = () => window.api.setSettings({ [id]: $(id).value });
 for (const id of ['defaultLead', 'calendarLead', 'size', 'workIdle']) $(id).onchange = () => window.api.setSettings({ [id]: +$(id).value });
 for (const id of ['visible', 'sound', 'workClock', 'autostart', 'pushEnabled']) $(id).onchange = () => window.api.setSettings({ [id]: $(id).checked });
 $('workToggle').onclick = () => window.api.toggleWork();
@@ -176,7 +176,7 @@ function render(s) {
   const o = s.settings;
   $('monitor').replaceChildren(new Option('Główny monitor', 'primary'), new Option('Wszystkie monitory', 'all'), ...s.displays.map((d) => new Option(d.label, d.id)));
   if (![...$('monitor').options].some((x) => x.value === o.monitor)) $('monitor').add(new Option('Odłączony monitor (na razie główny)', o.monitor));
-  for (const id of ['monitor', 'activity', 'defaultLead', 'calendarLead', 'size', 'workIdle']) $(id).value = o[id];
+  for (const id of ['character', 'monitor', 'activity', 'defaultLead', 'calendarLead', 'size', 'workIdle']) $(id).value = o[id];
   for (const id of ['visible', 'sound', 'workClock', 'autostart', 'pushEnabled']) $(id).checked = o[id];
   $('workIdle').disabled = $('workReset').disabled = $('workToggle').disabled = !o.workClock;
   $('workToggle').textContent = s.work?.paused ? 'Uruchom stoper' : 'Zatrzymaj stoper';

@@ -36,7 +36,7 @@
     </div>
   </form>
   <ul id="todos"></ul>
-  <p id="empty" class="hint">Nie masz zadań. Dodaj pierwsze, a wiewiórka przypilnuje terminu.</p>
+  <p id="empty" class="hint">Nie masz zadań. Dodaj pierwsze, a pupil przypilnuje terminu.</p>
   <details id="doneBox" hidden><summary></summary><ul id="doneList"></ul></details>
 </main>
 
@@ -64,13 +64,14 @@
 </main>
 
 <main id="tab-settings" role="tabpanel" hidden>
-  <label class="set">Gdzie biega wiewiórka <select id="monitor"></select></label>
+  <label class="set">Postać <select id="character"><option value="wiewiorka">Wiewiórka</option><option value="pies">Piesek</option></select></label>
+  <label class="set">Gdzie biega <select id="monitor"></select></label>
   <label class="set">Ruchliwość
     <select id="activity"><option value="calm">Spokojna</option><option value="normal">Normalna</option><option value="lively">Żywa</option></select></label>
   <label class="set">Wielkość <input id="size" type="range" min="90" max="280" step="10"></label>
-  <label class="set">Pokazuj wiewiórkę między przypomnieniami <input id="visible" type="checkbox"></label>
-  <label class="set">Dźwięk, gdy wiewiórka macha karteczką <input id="sound" type="checkbox"></label>
-  <label class="set">Stoper pracy nad wiewiórką <input id="workClock" type="checkbox"></label>
+  <label class="set">Pokazuj postać między przypomnieniami <input id="visible" type="checkbox"></label>
+  <label class="set">Dźwięk przy machaniu karteczką <input id="sound" type="checkbox"></label>
+  <label class="set">Stoper pracy nad głową <input id="workClock" type="checkbox"></label>
   <label class="set">Zatrzymaj stoper po bezczynności <select id="workIdle"><option value="10">10 sekund</option><option value="20">20 sekund</option><option value="60">1 minuta</option><option value="120">2 minuty</option><option value="300">5 minut</option></select></label>
   <div id="workButtons"><button id="workToggle" class="quiet">Zatrzymaj stoper</button> <button id="workReset" class="quiet">Wyzeruj stoper</button></div>
   <label class="set">Przypominaj o zadaniach <select id="defaultLead"></select></label>

@@ -15,3 +15,8 @@ button:focus-visible { outline: 2px solid #2a2521; }
 /* pod kursorem termin ustępuje miejsca przyciskom */
 body.over button, footer:focus-within button { opacity: 1; }
 body.over time, footer:focus-within time { opacity: 0; }
+/* piesek kopie pod karteczką: drży, a potem wpada pod ziemię */
+body[data-pull="shake"] article { animation: shake .16s linear infinite; }
+body[data-pull="sink"] article { animation: sink .4s cubic-bezier(.5, 0, .9, .4) forwards; }
+@keyframes shake { 25% { transform: translate(-2px, 1px) rotate(-.8deg); } 75% { transform: translate(2px, -1px) rotate(.8deg); } }
+@keyframes sink { 25% { transform: translateY(-4px); } to { transform: translateY(105%); } }

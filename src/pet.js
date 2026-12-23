@@ -5,9 +5,10 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const REST = { calm: [40, 100], normal: [12, 35], lively: [3, 9] }; // sekundy odpoczynku
-let settings = { size: 170, activity: 'normal', monitor: 'primary' };
+let settings = { size: 170, character: 'wiewiorka', activity: 'normal', monitor: 'primary' };
 let frames = {};      // nazwa pozy -> <img>
-let runFrames = [], climbFrames = [];
+let runFrames = [], climbFrames = [], digFrames = [];
+const characters = {}; // nazwa postaci -> { nazwa pozy: <img> }
 let shown = null;
 
 let y = 0; // wysokość nad paskiem zadań podczas wspinaczki
@@ -28,12 +29,12 @@ function show(name) {
 function setMode(next) {
   mode = next;
   // własne grafiki machania mają karteczkę narysowaną, a w biegu łapka jest gdzie indziej
-  const ownArt = (next === 'run' && runFrames.length) || ((next === 'wave' || next === 'slide') && frames.wave_1);
+  const ownArt = (next === 'run' && runFrames.length) || ((next === 'wave' || next === 'slide') && frames.wave_1) || next === 'fetch';
   body.className = [next, reminder && holding && !ownArt ? 'carry' : ''].join(' ');
   body.style.transform = '';
   pet.dataset.mode = next;
   $('zzz').className = next === 'sleep' ? (dir > 0 ? 'on right' : 'on') : '';
-  if (next !== 'run' && next !== 'climb' && next !== 'slide') show(next === 'fall' && frames.run_1 ? 'run_1' : next === 'sleep' ? 'sleep' : next === 'wave' ? 'wave_1' : 'idle');
+  if (next !== 'run' && next !== 'climb' && next !== 'slide' && next !== 'dig') show(next === 'fetch' ? 'fetch' : next === 'fall' && frames.run_1 ? 'run_1' : next === 'sleep' ? 'sleep' : next === 'wave' ? 'wave_1' : 'idle');
 }
 
 const maxX = () => Math.max(0, innerWidth - settings.size);
@@ -66,7 +67,7 @@ function step(now) {
     else show('idle');
     const amp = runFrames.length ? 0 : .13; // klatki mają własny ruch, łapki zostają na pasku
     const hop = Math.abs(Math.sin(phase * Math.PI));
-    const tilt = runFrames.length ? 0 : Math.cos(phase * Math.PI * 2) * 5;
+    const tilt = digFrames.length ? Math.sin(phase * Math.PI * 2) * 2 : runFrames.length ? 0 : Math.cos(phase * Math.PI * 2) * 5;
     const squash = runFrames.length ? 0 : (1 - hop) * .06;
     body.style.transform = `translateY(${-hop * amp * settings.size}px) rotate(${tilt}deg) scale(${1 + squash}, ${1 - squash})`;
     if ((target - x) * dir <= 0) {
@@ -77,11 +78,12 @@ function step(now) {
     hitTest();
   }
   if (mode === 'climb' || mode === 'slide') climbStep(dt);
+  if (mode === 'dig' || mode === 'fetch') digStep(dt);
   if (mode === 'held') heldStep(dt);
   if (mode === 'fall') fallStep(dt);
   if (moving()) requestAnimationFrame(step);
 }
-const moving = () => ['run', 'climb', 'slide', 'held', 'fall'].includes(mode);
+const moving = () => ['run', 'climb', 'slide', 'dig', 'fetch', 'held', 'fall'].includes(mode);
 
 // ---------- przenoszenie myszką ----------
 let grab = null; // { sx, sy: kursor na ekranie, ox, oy: gdzie złapana, started }
@@ -162,10 +164,10 @@ const ropeX = () => reminder.fetch.x + reminder.fetch.width / 2;
 
 // Skąd i w którą stronę się wspinać, żeby łapki trafiły w linę i nic nie wyszło za ekran.
 function climbSpot() {
-  const s = settings.size;
-  if (!frames.climb_1) return { x: clamp(ropeX() - s / 2, 0, maxX()), dir };
-  const left = ropeX() - ROPE_AT * s; // patrzy w lewo, lina po lewej
-  return left <= maxX() ? { x: left, dir: -1 } : { x: ropeX() - (1 - ROPE_AT) * s, dir: 1 };
+  const s = settings.size, at = digFrames.length ? DIG_AT : ROPE_AT;
+  if (!frames.climb_1 && !digFrames.length) return { x: clamp(ropeX() - s / 2, 0, maxX()), dir };
+  const left = ropeX() - at * s; // patrzy w lewo, lina (albo dołek) po lewej
+  return left <= maxX() ? { x: left, dir: -1 } : { x: ropeX() - (1 - at) * s, dir: 1 };
 }
 
 const climbTop = () => Math.max(0, innerHeight - reminder.fetch.y - reminder.fetch.height * .5 - settings.size * .6);
@@ -210,6 +212,67 @@ function climbStep(dt) {
   hitTest();
 }
 
+// ---------- kopanie po karteczkę ----------
+const DIG_AT = .275; // gdzie na klatkach dig_* kopią łapki (ułamek szerokości, od lewej)
+const DIG = { sink: 1.5, done: 2.3, fetch: 1.1 }; // sekundy: karteczka znika, koniec kopania, pokazanie zdobyczy
+let digTime = 0, dirtDue = 0, sunk = false;
+
+function startDig() {
+  digTime = dirtDue = 0;
+  sunk = false;
+  dir = climbSpot().dir;
+  const hole = $('hole');
+  hole.style.left = `${ropeX()}px`;
+  hole.className = dir > 0 ? 'right' : '';
+  hole.style.setProperty('--open', 0);
+  hole.hidden = false;
+  window.api.digging('shake');
+  setMode('dig');
+}
+
+function digStep(dt) {
+  digTime += dt;
+  if (mode === 'dig') {
+    show(digFrames[Math.floor(digTime * 13) % digFrames.length]);
+    $('hole').style.setProperty('--open', Math.min(1, .25 + digTime / DIG.sink).toFixed(3));
+    for (dirtDue += dt * 42; dirtDue >= 1; dirtDue--) throwDirt();
+    if (!sunk && digTime >= DIG.sink) { sunk = true; window.api.digging('sink'); }
+    if (digTime >= DIG.done) {
+      digTime = 0;
+      holding = true;
+      window.api.grabbed();
+      setMode('fetch');
+    }
+  } else {
+    // wyciąga karteczkę z dołka: głowa w górę, małe otrząśnięcie
+    const up = Math.min(1, digTime / .25);
+    body.style.transform = `rotate(${up * 7 + Math.sin(digTime * 26) * 2.5 * Math.max(0, 1 - digTime / .8)}deg)`;
+    if (digTime >= DIG.fetch) { endDig(); present(); }
+  }
+  place();
+  hitTest();
+}
+
+function endDig() {
+  $('hole').classList.add('closing');
+  setTimeout(() => { if (mode !== 'dig' && mode !== 'fetch') $('hole').hidden = true; }, 500);
+  window.api.landed();
+}
+
+// Grudka ziemi leci łukiem do tyłu, za pieska.
+function throwDirt() {
+  const s = settings.size, el = document.createElement('div'), size = s * rand(.025, .06);
+  el.className = 'dirt';
+  el.style.cssText = `left:${ropeX()}px;bottom:${s * .03}px;width:${size}px;height:${size * rand(.7, 1)}px;background:${['#6f4a2c', '#8a5f3b', '#4b2f1b'][Math.floor(rand(0, 3))]}`;
+  document.body.append(el);
+  const far = -dir * s * rand(.25, 1.15), high = s * rand(.25, .75), steps = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    steps.push({ transform: `translate(${far * t}px, ${-high * 4 * t * (1 - t)}px) rotate(${t * 400}deg)`, opacity: t > .9 ? 0 : 1 });
+  }
+  el.animate(steps, { duration: rand(420, 700) }).onfinish = () => el.remove();
+}
+
 function landed() {
   $('rope').hidden = true;
   window.api.landed();
@@ -232,7 +295,7 @@ function begin() { // przybiega pod karteczkę albo na środek; jeśli już tam 
 function wake() { last = performance.now(); requestAnimationFrame(step); }
 
 function arrived() {
-  if (reminder) return reminder.fetch && !holding ? startClimb() : present();
+  if (reminder) return reminder.fetch && !holding ? (digFrames.length ? startDig() : startClimb()) : present();
   if (x < 0 || x > maxX()) { waiting = true; window.api.leftScreen(dir); return; }
   rest();
 }
@@ -322,7 +385,8 @@ window.api.onReminder((r) => {
   if (!r) {
     bubble.hidden = true;
     holding = false;
-    if (y > 0) setMode('slide');
+    if (mode === 'dig' || mode === 'fetch') { endDig(); rest(); }
+    else if (y > 0) setMode('slide');
     else if (mode === 'wave' || mode === 'run') { x = clamp(x, 0, maxX()); rest(); }
     hitTest();
     return;
@@ -337,6 +401,7 @@ window.api.onReminder((r) => {
   if (same) { if (!bubble.hidden) layoutBubble(); return; }
   bubble.hidden = true;
   waiting = false;
+  $('hole').hidden = true;
   if (y > 0) { holding = false; setMode('slide'); } // najpierw na ziemię
   else begin();
 });
@@ -410,9 +475,22 @@ function closeClock() {
   hitTest();
 }
 
+function useCharacter(name) {
+  frames = characters[name] || characters.wiewiorka;
+  const pick = (start) => Object.keys(frames).filter((n) => n.startsWith(start));
+  climbFrames = pick('climb_');
+  digFrames = pick('dig_');
+  runFrames = pick('run_');
+  // bez czwartej klatki wracamy przez drugą: wyciągnięta, lądowanie, skulona, wybicie
+  if (runFrames.length === 3) runFrames.push(runFrames[1]);
+  pet.dataset.character = name;
+  if (!moving()) setMode(mode);
+}
+
 function apply(state) {
   showWork(state.work);
   settings = state.settings;
+  if (characters[settings.character] !== frames) useCharacter(settings.character);
   document.documentElement.style.setProperty('--s', `${settings.size}px`);
   setGround(state.ground);
   if (mode !== 'run') { x = clamp(x, 0, maxX()); place(); }
@@ -429,18 +507,16 @@ window.api.onGround(setGround);
 window.api.onState(apply);
 
 (async () => {
-  const names = await (await fetch('../assets/sprites/sprites.json')).json();
-  for (const n of names) {
-    const img = new Image();
-    img.src = `../assets/sprites/${n}.png`;
-    img.draggable = false;
-    $('frames').append(img);
-    frames[n] = img;
+  for (const name of ['wiewiorka', 'pies']) {
+    const dir = `../assets/sprites/${name}`, set = characters[name] = {};
+    for (const n of await (await fetch(`${dir}/sprites.json`)).json()) {
+      const img = new Image();
+      img.src = `${dir}/${n}.png`;
+      img.draggable = false;
+      $('frames').append(img);
+      set[n] = img;
+    }
   }
-  climbFrames = names.filter((n) => n.startsWith('climb_'));
-  runFrames = names.filter((n) => n.startsWith('run_'));
-  // bez czwartej klatki wracamy przez drugą: wyciągnięta, lądowanie, skulona, wybicie
-  if (runFrames.length === 3) runFrames.push(runFrames[1]);
   apply(await window.api.getState());
   if (mode !== 'run') setMode(mode);
   place();

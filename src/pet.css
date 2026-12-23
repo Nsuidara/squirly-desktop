@@ -28,8 +28,18 @@ html, body { height: 100%; overflow: hidden; background: transparent; user-selec
   65% { transform: rotate(3deg); }
 }
 
+/* dołek, który kopie piesek */
+#hole { position: absolute; bottom: calc(var(--ground) - var(--s) * .05); width: calc(var(--s) * .42); height: calc(var(--s) * .1); margin-left: calc(var(--s) * -.21); transform: scale(var(--open, 0)); }
+#hole[hidden] { display: none; }
+#hole.closing { transition: transform .5s ease-in; transform: scale(0); }
+#hole i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(ellipse at 50% 60%, #1c110a 45%, #4b2f1b 72%, #6f4a2c); }
+#hole b { position: absolute; left: 70%; bottom: 22%; width: 105%; height: 85%; border-radius: 45% 55% 50% 50% / 90% 85% 15% 15%; background: radial-gradient(ellipse at 45% 25%, #8a5f3b, #5a3a22 75%); }
+#hole.right b { left: -75%; }
+.dirt { position: absolute; border-radius: 42% 58% 50% 50%; pointer-events: none; }
+
 /* zZZ unoszące się znad głowy; poza #flip, żeby litery nie były w lustrze */
 #zzz { --side: -1; display: none; position: absolute; left: 24%; bottom: 66%; pointer-events: none; }
+#pet[data-character="pies"] #zzz { bottom: 44%; }
 #zzz.on { display: block; }
 #zzz.right { --side: 1; left: 62%; }
 #zzz b { position: absolute; left: 0; bottom: 0; font-size: calc(var(--s) * .12); line-height: 1; font-weight: 800; color: #8ff0f7; -webkit-text-stroke: 3px #1b1918; paint-order: stroke fill; opacity: 0; animation: zzz 4.2s linear infinite; }

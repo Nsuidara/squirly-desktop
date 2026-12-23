@@ -11,5 +11,6 @@ window.api.onNote((t) => {
 });
 // obszar przeciągania połyka zdarzenia myszy, dlatego stan "nad karteczką" przysyła proces główny
 window.api.onNoteHover((over) => document.body.classList.toggle('over', over));
+window.api.onNotePull((state) => { document.body.dataset.pull = state; });
 $('done').onclick = () => window.api.toggleTodo(todo.id);
 $('off').onclick = () => window.api.unpinTodo(todo.id);

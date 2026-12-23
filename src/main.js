@@ -26,6 +26,7 @@ let testReminder = null;
 let pushBusy = false;
 let pushRetryAt = 0;
 const clock = { last: 0, running: false }; // stoper pracy
+const CHARACTERS = { wiewiorka: 'Wiewiórka', pies: 'Piesek' };
 let clockSent = '', clockSavedAt = 0;
 const calendar = { events: [], status: 'off', error: '', updatedAt: 0 };
 
@@ -169,7 +170,11 @@ function buildMenu() {
   return Menu.buildFromTemplate([
     { label: 'Dodaj zadanie', click: () => openQuickAdd() },
     { label: 'Otwórz zadania', click: () => openPanel() },
-    { label: 'Pokaż wiewiórkę', type: 'checkbox', checked: s.visible, click: () => changeSettings({ visible: !s.visible }) },
+    {
+      label: 'Postać',
+      submenu: Object.entries(CHARACTERS).map(([character, label]) => ({ label, type: 'radio', checked: s.character === character, click: () => changeSettings({ character }) })),
+    },
+    { label: 'Pokazuj postać', type: 'checkbox', checked: s.visible, click: () => changeSettings({ visible: !s.visible }) },
     { type: 'separator' },
     { label: store.data.work.paused ? 'Uruchom stoper' : 'Zatrzymaj stoper', enabled: s.workClock, click: toggleWork },
     { label: 'Wyzeruj stoper', enabled: s.workClock, click: resetWork },
@@ -347,6 +352,8 @@ const minutes = (v, fallback) => (Number.isFinite(+v) ? Math.min(10_080, Math.ma
 function changeSettings(patch) {
   const s = store.data.settings;
   if (typeof patch.monitor === 'string') s.monitor = patch.monitor;
+  const newCharacter = Object.hasOwn(CHARACTERS, patch.character) && patch.character !== s.character;
+  if (newCharacter) s.character = patch.character;
   if (['calm', 'normal', 'lively'].includes(patch.activity)) s.activity = patch.activity;
   if (Number.isFinite(patch.size)) s.size = Math.min(280, Math.max(90, patch.size));
   for (const k of ['visible', 'sound', 'workClock']) if (typeof patch[k] === 'boolean') s[k] = patch[k];
@@ -361,7 +368,8 @@ function changeSettings(patch) {
     app.setLoginItemSettings({ openAtLogin: patch.autostart, path: process.execPath, args: loginArgs() });
   }
   store.save();
-  if ('monitor' in patch) replacePet();
+  if (newCharacter) pushState(); // najpierw nowe grafiki, potem ewentualny pokaz od początku
+  if ('monitor' in patch || (newCharacter && active)) replacePet();
   applyVisibility();
   pushState();
 }
@@ -449,6 +457,7 @@ function registerIpc() {
     else pet.setIgnoreMouseEvents(true, { forward: true });
   });
   ipcMain.on('pet:grabbed', () => { if (active && show.fetch) notes.take(active.id); });
+  ipcMain.on('pet:digging', (_e, state) => { if (active && show.fetch) notes.pull(active.id, state === 'sink' ? 'sink' : 'shake'); });
   ipcMain.on('pet:add', () => openQuickAdd());
   ipcMain.on('pet:drag', () => {
     clearInterval(dragTimer);

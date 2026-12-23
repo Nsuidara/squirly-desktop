@@ -1,7 +1,7 @@
 {
   "name": "asystent-wiewiorka",
   "productName": "Wiewiorka",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "description": "Wiewiórka-asystent biegająca po pulpicie: TODO, przypomnienia, kalendarz",
   "main": "src/main.js",
   "private": true,
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "grafiki": "python tools/przygotuj_grafiki.py",
+    "grafiki": "python tools/przygotuj_grafiki.py && python tools/pies.py",
     "build": "electron-builder --win nsis --publish never",
     "postbuild": "node tools/usun_stare.js"
   },
