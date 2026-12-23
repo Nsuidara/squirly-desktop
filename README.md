@@ -1,60 +1,60 @@
 # Squirly Desktop 🐿️
 
-Wiewiórka, która biega po pasku zadań Windows i pilnuje Twoich terminów. Gdy zbliża się pora, wspina się po karteczkę na pulpicie i macha nią, dopóki nie zareagujesz.
+A squirrel that runs along your Windows taskbar and keeps an eye on your deadlines. When a task is due, it climbs up to the sticky note on your desktop, grabs it and waves it until you respond.
 
-> **Projekt dla zabawy i testu.** Używaj na własną odpowiedzialność, bez gwarancji i wsparcia.
+> **Made for fun and as an experiment.** Use it at your own risk, with no warranty or support.
 
-*A desktop squirrel for Windows that runs along your taskbar and fetches sticky notes when a task is due. Made for fun and as an experiment. The interface is in Polish. MIT license.*
+The app interface is currently in Polish only.
 
-![Wiewiórka biegnie, wspina się po karteczkę i macha nią przy przypomnieniu](docs/karteczka.gif)
+![The squirrel runs, climbs up to a sticky note and waves it as a reminder](docs/karteczka.gif)
 
-![Wiewiórka biega, daje się przenieść, spada na pasek i zasypia](docs/zycie.gif)
+![The squirrel runs around, gets picked up, drops back onto the taskbar and falls asleep](docs/zycie.gif)
 
-Zamiast wiewiórki może biegać piesek. On nie wspina się po karteczki, tylko je wykopuje:
+Prefer a dog? The puppy doesn't climb, it digs the notes up instead:
 
-![Piesek kopie dołek, wyciąga z niego karteczkę i macha nią](docs/piesek.gif)
+![The puppy digs a hole, pulls the sticky note out and waves it](docs/piesek.gif)
 
-## Pobieranie
+## Download
 
-Instalator dla Windows (64-bit) jest w [najnowszym wydaniu](https://github.com/Nsuidara/squirly-desktop/releases/latest). Nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie SmartScreen.
+Get the Windows (64-bit) installer from the [latest release](https://github.com/Nsuidara/squirly-desktop/releases/latest). It is not digitally signed, so Windows may show a SmartScreen warning.
 
-## Co potrafi
+## Features
 
-- **Zadania i karteczki** – z terminem lub bez. Karteczki układasz na pulpicie, gdzie chcesz.
-- **Postacie** – wiewiórka albo piesek, do wyboru w menu i ustawieniach.
-- **Przypomnienia** – z dymkiem, dźwiękiem (można wyłączyć) i odłożeniem o 10 minut.
-- **Nie przeszkadza** – kliknięcia obok wiewiórki trafiają do okien pod spodem.
-- **Monitory** – biega po głównym, wybranym albo po wszystkich. Po karteczkę wspina się tylko tam, gdzie wolno jej biegać; z innego monitora dostaje ją od razu do łapki.
-- **Kalendarz Google** – przez tajny adres iCal, tylko do odczytu, odświeżany co 10 minut. Wydarzenia całodniowe są na liście, ale bez przypomnień.
-- **Stoper pracy** – domyślnie wyłączony. Liczy dzisiejszy czas przy komputerze, staje po 10 s bez myszy i klawiatury (czas do zmiany). Można go też ręcznie zatrzymać, uruchomić i wyzerować.
-- **Powiadomienia na telefon** – domyślnie wyłączone, przez darmową aplikację [ntfy](https://ntfy.sh). Tytuły i godziny przechodzą wtedy przez publiczny serwer ntfy.sh, a komputer musi być włączony.
+- **Tasks and sticky notes** – with or without a due time. Place the notes anywhere on your desktop.
+- **Characters** – a squirrel or a puppy, selectable in the menu and settings.
+- **Reminders** – with a speech bubble, a sound (can be turned off) and a 10-minute snooze.
+- **Stays out of the way** – clicks next to the character go to the windows underneath.
+- **Monitors** – runs on the primary monitor, a chosen one or all of them. It only climbs or digs for notes on monitors it is allowed to use; notes from other monitors go straight into its paw.
+- **Google Calendar** – through the secret iCal address, read-only, refreshed every 10 minutes. All-day events are listed but have no reminders.
+- **Work timer** – off by default. Counts today's time at the computer and pauses after 10 seconds without mouse or keyboard input (adjustable). You can also pause, start and reset it yourself.
+- **Phone notifications** – off by default, through the free [ntfy](https://ntfy.sh) app. When enabled, titles and times pass through the public ntfy.sh server, and your computer has to be on.
 
-## Obsługa
+## Controls
 
-| Gest | Działanie |
+| Action | Result |
 | --- | --- |
-| Dwuklik w wiewiórkę | nowe zadanie |
-| Prawy przycisk | menu: zadania, postać, stoper, monitor, zakończenie |
-| Przytrzymanie lewego przycisku | przenoszenie; puszczona wysoko spada na pasek |
-| Najechanie | przyciski stopera, jeśli jest włączony |
-| Klik w ikonę obok zegara | lista zadań, kalendarz i ustawienia |
+| Double-click the character | new task |
+| Right-click | menu: tasks, character, timer, monitor, quit |
+| Hold the left button | carry the character; let go up high and it falls back to the taskbar |
+| Hover | timer buttons, if the timer is on |
+| Click the tray icon | task list, calendar and settings |
 
-Dane zostają na komputerze, w `%APPDATA%\Wiewiorka\dane.json`. Adres kalendarza jest tam zaszyfrowany.
+Your data stays on your computer in `%APPDATA%\Wiewiorka\dane.json`. The calendar address is stored there encrypted.
 
-## Dla programistów
+## Development
 
-Electron, bez frameworków. Potrzebny Node.js 22.
+Built with Electron, no UI framework. Requires Node.js 22.
 
-| Polecenie | Co robi |
+| Command | What it does |
 | --- | --- |
-| `npm install` | pobiera zależności |
-| `npm start` | uruchamia aplikację |
-| `npm test` | testy logiki |
-| `npm run build` | tworzy instalator w `dist/` i usuwa starsze wersje |
-| `npm run grafiki` | przetwarza grafiki z `grafiki/surowe/` i `grafiki/pies/surowe/` (wymaga Pythona, Pillow i NumPy) |
+| `npm install` | installs dependencies |
+| `npm start` | runs the app |
+| `npm test` | runs the logic tests |
+| `npm run build` | builds the installer into `dist/` and removes older ones |
+| `npm run grafiki` | processes the artwork in `grafiki/surowe/` and `grafiki/pies/surowe/` (requires Python, Pillow and NumPy) |
 
-Wysłanie tagu `vX.Y.Z`, zgodnego z wersją w `package.json`, buduje instalator i publikuje wydanie.
+Pushing a `vX.Y.Z` tag that matches the version in `package.json` builds the installer and publishes a release.
 
-## Licencja
+## License
 
-[MIT](LICENSE). Grafiki wygenerowano w Gemini, a część klatek powstała z nich skryptami; prompty są w [grafiki/PROMPTY.md](grafiki/PROMPTY.md) i [grafiki/pies/PROMPTY.md](grafiki/pies/PROMPTY.md). Zależności mają własne licencje, m.in. ical.js (MPL-2.0) i Electron (MIT).
+[MIT](LICENSE). The artwork was generated with Gemini, and some frames were derived from it with scripts; the prompts are in [grafiki/PROMPTY.md](grafiki/PROMPTY.md) and [grafiki/pies/PROMPTY.md](grafiki/pies/PROMPTY.md) (instructions in Polish). Dependencies have their own licenses, including ical.js (MPL-2.0) and Electron (MIT).
