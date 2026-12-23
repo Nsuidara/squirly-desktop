@@ -1,0 +1,27 @@
+# Tag vX.Y.Z -> testy, instalator i wydanie na GitHubie
+name: Wydanie
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Opublikuj wydanie
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" dist/Wiewiorka-instalator-*.exe --verify-tag --title "Wiewiórka $GITHUB_REF_NAME" --notes "Pobierz plik .exe i uruchom. Instalator nie jest podpisany, więc Windows może pokazać ostrzeżenie SmartScreen. Projekt powstał dla zabawy i testu."

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<title>Wiewiórka</title>
+<link rel="stylesheet" href="panel.css">
+<header>
+  <img src="../assets/icon.png" alt="">
+  <nav role="tablist">
+    <button role="tab" data-tab="todo" aria-selected="true">Zadania</button>
+    <button role="tab" data-tab="calendar" aria-selected="false">Kalendarz</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Ustawienia</button>
+  </nav>
+</header>
+
+<main id="tab-todo" role="tabpanel">
+  <form id="form">
+    <input id="title" maxlength="300" placeholder="Co mam zapamiętać?" aria-label="Treść zadania" autocomplete="off" required>
+    <textarea id="body" rows="2" maxlength="10000" placeholder="Notatka, jeśli chcesz dopisać więcej" aria-label="Notatka"></textarea>
+    <div class="row">
+      <label>Dzień <input id="date" type="date"></label>
+      <label>Godzina <input id="time" type="time"></label>
+      <label>Przypomnij <select id="lead"></select></label>
+    </div>
+    <div class="chips" aria-label="Szybki termin">
+      <button type="button" data-in="15">Za 15 min</button>
+      <button type="button" data-in="60">Za godzinę</button>
+      <button type="button" data-in="tomorrow">Jutro o 9:00</button>
+    </div>
+    <div class="row between">
+      <label class="check"><input id="pinned" type="checkbox" checked> Karteczka na pulpicie</label>
+      <span>
+      <button type="button" id="cancel" class="quiet" hidden>Anuluj</button>
+      <button id="save" class="primary">Dodaj zadanie</button>
+      </span>
+    </div>
+  </form>
+  <ul id="todos"></ul>
+  <p id="empty" class="hint">Nie masz zadań. Dodaj pierwsze, a wiewiórka przypilnuje terminu.</p>
+  <details id="doneBox" hidden><summary></summary><ul id="doneList"></ul></details>
+</main>
+
+<main id="tab-calendar" role="tabpanel" hidden>
+  <section id="connect">
+    <h2>Podłącz Kalendarz Google</h2>
+    <ol>
+      <li>Otwórz Kalendarz Google w przeglądarce i wejdź w Ustawienia.</li>
+      <li>Po lewej wybierz swój kalendarz, a potem „Integrowanie kalendarza”.</li>
+      <li>Skopiuj „Tajny adres w formacie iCal” i wklej go tutaj.</li>
+    </ol>
+    <form id="calForm">
+      <input id="calUrl" type="password" placeholder="https://calendar.google.com/…/basic.ics" aria-label="Tajny adres iCal" autocomplete="off" required>
+      <button class="primary">Podłącz</button>
+    </form>
+    <p class="hint">Aplikacja tylko odczytuje wydarzenia. Adres zapisuje w postaci zaszyfrowanej na tym komputerze.</p>
+  </section>
+  <section id="connected" hidden>
+    <div class="row between"><p id="calStatus" class="hint"></p><button id="calRefresh" class="quiet">Odśwież</button></div>
+    <ul id="events"></ul>
+    <p id="noEvents" class="hint">Brak wydarzeń w najbliższych 30 dniach.</p>
+    <button id="calOff" class="quiet">Odłącz kalendarz</button>
+  </section>
+  <p id="calError" class="error" role="alert"></p>
+</main>
+
+<main id="tab-settings" role="tabpanel" hidden>
+  <label class="set">Gdzie biega wiewiórka <select id="monitor"></select></label>
+  <label class="set">Ruchliwość
+    <select id="activity"><option value="calm">Spokojna</option><option value="normal">Normalna</option><option value="lively">Żywa</option></select></label>
+  <label class="set">Wielkość <input id="size" type="range" min="90" max="280" step="10"></label>
+  <label class="set">Pokazuj wiewiórkę między przypomnieniami <input id="visible" type="checkbox"></label>
+  <label class="set">Dźwięk, gdy wiewiórka macha karteczką <input id="sound" type="checkbox"></label>
+  <label class="set">Stoper pracy nad wiewiórką <input id="workClock" type="checkbox"></label>
+  <label class="set">Zatrzymaj stoper po bezczynności <select id="workIdle"><option value="10">10 sekund</option><option value="20">20 sekund</option><option value="60">1 minuta</option><option value="120">2 minuty</option><option value="300">5 minut</option></select></label>
+  <div id="workButtons"><button id="workToggle" class="quiet">Zatrzymaj stoper</button> <button id="workReset" class="quiet">Wyzeruj stoper</button></div>
+  <label class="set">Przypominaj o zadaniach <select id="defaultLead"></select></label>
+  <label class="set">Przypominaj o wydarzeniach z kalendarza <select id="calendarLead"></select></label>
+  <label class="set">Uruchamiaj razem z Windows <input id="autostart" type="checkbox"></label>
+  <button id="test" class="quiet">Pokaż próbne przypomnienie</button>
+  <section id="phone">
+    <label class="set">Wysyłaj przypomnienia na telefon <input id="pushEnabled" type="checkbox"></label>
+    <p class="hint">Treść przypomnień, także tytuły wydarzeń z kalendarza, przechodzi przez publiczny serwer ntfy.sh. Każdy, kto zna nazwę kanału, może je czytać. Komputer musi być włączony.</p>
+    <div id="pushMore" hidden>
+      <ol>
+        <li>Zainstaluj na telefonie darmową aplikację ntfy (Google Play lub App Store).</li>
+        <li>Dodaj w niej subskrypcję tego kanału:</li>
+      </ol>
+      <code id="topic"></code>
+      <button id="pushTest" class="quiet">Wyślij próbne powiadomienie</button>
+      <p id="pushResult" class="hint" role="status"></p>
+    </div>
+  </section>
+</main>
+<script src="panel.js"></script>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "asystent-wiewiorka",
+  "productName": "Wiewiorka",
+  "version": "0.1.8",
+  "description": "Wiewiórka-asystent biegająca po pulpicie: TODO, przypomnienia, kalendarz",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:Nsuidara/squirly-desktop",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "grafiki": "python tools/przygotuj_grafiki.py",
+    "build": "electron-builder --win nsis --publish never",
+    "postbuild": "node tools/usun_stare.js"
+  },
+  "dependencies": {
+    "ical.js": "^2.2.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Wiewiorka",
+  "build": {
+    "appId": "pl.wiewiorka.asystent",
+    "productName": "Wiewiorka",
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "pl",
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "compression": "normal",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Wiewiórka",
+      "artifactName": "Wiewiorka-instalator-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

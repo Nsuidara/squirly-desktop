@@ -1,0 +1,82 @@
+:root { --s: 170px; --ground: 0px; --floor: calc(var(--ground) - var(--s) * .035); } /* --floor: łapki lekko zachodzą na krawędź paska zadań */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; user-select: none; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+
+#pet { position: absolute; left: 0; bottom: var(--floor); width: var(--s); height: var(--s); will-change: transform; }
+#rope { position: absolute; bottom: 0; width: 5px; margin-left: -2px; background: repeating-linear-gradient(160deg, #8a6440 0 5px, #6d4c2f 5px 9px); border-radius: 3px; transform-origin: 50% 0; animation: drop .35s ease-out; }
+#rope[hidden] { display: none; }
+@keyframes drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+#flip, #body, #frames { position: absolute; inset: 0; }
+#body { transform-origin: 50% 100%; }
+#frames img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+#frames img.on { visibility: visible; }
+#hitbox { position: absolute; inset: 22% 14% 4% 14%; cursor: grab; touch-action: none; }
+#hitbox.held { cursor: grabbing; }
+#body.held { transform-origin: 50% 25%; }
+
+#body.rest { animation: breathe 3.2s ease-in-out infinite; }
+#body.sleep { animation: snooze 4.2s ease-in-out infinite; }
+#body.wave { animation: cheer 2.4s ease-in-out infinite; }
+@keyframes snooze { 45%, 55% { transform: scale(1.022, .945); } }
+@keyframes breathe { 50% { transform: scale(1.012, .982); } }
+@keyframes cheer { /* dwa podskoki, potem kołysanie */
+  0%, 30%, 100% { transform: none; }
+  4%, 19% { transform: scale(1.05, .93); }
+  11%, 26% { transform: translateY(-9%) scale(.98, 1.03); }
+  15% { transform: scale(1.05, .93); }
+  50%, 80% { transform: rotate(-3deg); }
+  65% { transform: rotate(3deg); }
+}
+
+/* zZZ unoszące się znad głowy; poza #flip, żeby litery nie były w lustrze */
+#zzz { --side: -1; display: none; position: absolute; left: 24%; bottom: 66%; pointer-events: none; }
+#zzz.on { display: block; }
+#zzz.right { --side: 1; left: 62%; }
+#zzz b { position: absolute; left: 0; bottom: 0; font-size: calc(var(--s) * .12); line-height: 1; font-weight: 800; color: #8ff0f7; -webkit-text-stroke: 3px #1b1918; paint-order: stroke fill; opacity: 0; animation: zzz 4.2s linear infinite; }
+#zzz b:nth-child(2) { font-size: calc(var(--s) * .15); animation-delay: 1.1s; }
+#zzz b:nth-child(3) { font-size: calc(var(--s) * .19); animation-delay: 2.2s; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-8deg) scale(.6); }
+  15% { opacity: 1; }
+  45% { transform: translate(calc(var(--s) * .13 * var(--side)), calc(var(--s) * -.26)) rotate(8deg); }
+  65% { opacity: 1; }
+  85%, 100% { opacity: 0; transform: translate(calc(var(--s) * .08 * var(--side)), calc(var(--s) * -.55)) rotate(-6deg); }
+}
+
+/* stoper pracy nad głową; przy przypomnieniu ustępuje miejsca dymkowi */
+#clock { position: absolute; left: 50%; bottom: 88%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: .22em .7em; font-size: clamp(10px, calc(var(--s) * .076), 16px); line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: #f6efe6; background: #242120; border: 1.5px solid #4ad9e4; border-radius: 99px; pointer-events: none; }
+#pet[data-mode="sleep"] #clock { left: 74%; } /* obok zZZ, po stronie ogona */
+#pet[data-mode="sleep"] #zzz.right + #clock { left: 30%; }
+#clock[hidden], #pet[data-mode="wave"] #clock { display: none; }
+#clock i { width: 8px; height: 8px; border-radius: 50%; background: #4ad9e4; }
+#clock button { display: none; flex: none; width: 24px; height: 24px; padding: 4px; border-radius: 50%; }
+#clock svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+#clock.open { pointer-events: auto; z-index: 1; padding-block: 3px; }
+#clock.open button { display: block; }
+#clock.open button + button { margin-left: -2px; }
+#zzz:has(+ #clock.open) { display: none; }
+#clock.paused { color: #b9aea3; border-color: #6b625c; }
+#clock.paused i { height: 9px; border-radius: 0; background: none; border: solid #b9aea3; border-width: 0 3px; }
+
+/* karteczka w wyciągniętej łapce */
+#note { position: absolute; left: 0; top: 40%; width: 21%; height: 25%; padding: 4% 3%; background: #fff6d8; border: 1.5px solid #1b1918; border-radius: 3px; transform-origin: 70% 100%; transform: rotate(-12deg); display: none; }
+#note i { display: block; height: 2px; margin-bottom: 3px; background: #8a7c66; }
+#note i:last-child { width: 60%; }
+.carry #note { display: block; }
+.wave #note { animation: flutter .35s ease-in-out infinite alternate; }
+@keyframes flutter { from { transform: rotate(-26deg); } to { transform: rotate(10deg); } }
+
+#bubble { position: absolute; left: 0; width: 300px; padding: 14px 16px; background: #242120; color: #f6efe6; border: 1.5px solid #4ad9e4; border-radius: 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
+#bubble[hidden] { display: none; }
+#when { font-size: 13px; color: #6fe3ec; font-variant-numeric: tabular-nums; }
+#title { margin: 2px 0 12px; font-size: 17px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#text { margin: -8px 0 12px; font-size: 13px; line-height: 1.45; color: #d6cbc0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: min(180px, calc(100vh - .84 * var(--s) - 170px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6b625c transparent; }
+#title:has(+ #text:not([hidden])) { -webkit-line-clamp: 2; }
+#text[hidden] { display: none; }
+#actions { display: flex; gap: 8px; }
+button { flex: 1; padding: 7px 8px; font: 600 13px/1.2 inherit; font-family: inherit; white-space: nowrap; color: #f6efe6; background: #3a3532; border: 0; border-radius: 8px; cursor: pointer; }
+button:hover { background: #4b4541; }
+button:active { transform: translateY(1px); }
+#done { background: #4ad9e4; color: #10282b; }
+#done:hover { background: #7ae7ef; }
+#tail { position: absolute; bottom: -8px; width: 14px; height: 14px; background: #242120; border: solid #4ad9e4; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }

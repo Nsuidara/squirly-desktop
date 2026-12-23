@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'">
+<title>Wiewiórka</title>
+<link rel="stylesheet" href="pet.css">
+<div id="rope" hidden></div>
+<div id="pet">
+  <div id="flip"><div id="body">
+    <div id="frames"></div>
+    <div id="note"><i></i><i></i><i></i></div>
+  </div></div>
+  <div id="zzz" aria-hidden="true"><b>z</b><b>Z</b><b>Z</b></div>
+  <div id="clock" class="hit" hidden>
+    <i></i><span></span>
+    <button id="clockToggle"><svg viewBox="0 0 16 16"><path/></svg></button>
+    <button id="clockReset" title="Wyzeruj stoper" aria-label="Wyzeruj stoper"><svg viewBox="0 0 16 16"><path d="M3.2 6.2A5.2 5.2 0 1 1 2.8 9M3 2.6v3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="hitbox" class="hit" title="Dwuklik: nowe zadanie. Prawy przycisk: menu. Przytrzymaj, aby przenieść."></div>
+</div>
+<section id="bubble" class="hit" role="alert" hidden>
+  <p id="when"></p>
+  <h1 id="title"></h1>
+  <p id="text" tabindex="0" hidden></p>
+  <div id="actions">
+    <button id="done">Zrobione</button>
+    <button id="snooze">Za 10 min</button>
+    <button id="ok">OK</button>
+  </div>
+  <span id="tail"></span>
+</section>
+<script src="pet.js"></script>
+</html>
